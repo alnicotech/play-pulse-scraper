@@ -1,0 +1,606 @@
+{
+  "IN": [
+    {
+      "id": "APPLICATION",
+      "label": "All Apps (Overall Chart)",
+      "group": "Apps"
+    },
+    {
+      "id": "FAMILY",
+      "label": "All Family (Overall Chart)",
+      "group": "Family"
+    },
+    {
+      "id": "GAME",
+      "label": "All Games (Overall Chart)",
+      "group": "Games"
+    },
+    {
+      "id": "ART_AND_DESIGN",
+      "label": "Art & Design",
+      "group": "Apps"
+    },
+    {
+      "id": "AUTO_AND_VEHICLES",
+      "label": "Auto & Vehicles",
+      "group": "Apps"
+    },
+    {
+      "id": "BEAUTY",
+      "label": "Beauty",
+      "group": "Apps"
+    },
+    {
+      "id": "BOOKS_AND_REFERENCE",
+      "label": "Books & Reference",
+      "group": "Apps"
+    },
+    {
+      "id": "BUSINESS",
+      "label": "Business",
+      "group": "Apps"
+    },
+    {
+      "id": "COMICS",
+      "label": "Comics",
+      "group": "Apps"
+    },
+    {
+      "id": "COMMUNICATION",
+      "label": "Communication",
+      "group": "Apps"
+    },
+    {
+      "id": "DATING",
+      "label": "Dating",
+      "group": "Apps"
+    },
+    {
+      "id": "EDUCATION",
+      "label": "Education",
+      "group": "Apps"
+    },
+    {
+      "id": "ENTERTAINMENT",
+      "label": "Entertainment",
+      "group": "Apps"
+    },
+    {
+      "id": "EVENTS",
+      "label": "Events",
+      "group": "Apps"
+    },
+    {
+      "id": "FINANCE",
+      "label": "Finance",
+      "group": "Apps"
+    },
+    {
+      "id": "FOOD_AND_DRINK",
+      "label": "Food & Drink",
+      "group": "Apps"
+    },
+    {
+      "id": "HEALTH_AND_FITNESS",
+      "label": "Health & Fitness",
+      "group": "Apps"
+    },
+    {
+      "id": "HOUSE_AND_HOME",
+      "label": "House & Home",
+      "group": "Apps"
+    },
+    {
+      "id": "LIBRARIES_AND_DEMO",
+      "label": "Libraries & Demo",
+      "group": "Apps"
+    },
+    {
+      "id": "LIFESTYLE",
+      "label": "Lifestyle",
+      "group": "Apps"
+    },
+    {
+      "id": "MAPS_AND_NAVIGATION",
+      "label": "Maps & Navigation",
+      "group": "Apps"
+    },
+    {
+      "id": "MEDICAL",
+      "label": "Medical",
+      "group": "Apps"
+    },
+    {
+      "id": "MUSIC_AND_AUDIO",
+      "label": "Music & Audio",
+      "group": "Apps"
+    },
+    {
+      "id": "NEWS_AND_MAGAZINES",
+      "label": "News & Magazines",
+      "group": "Apps"
+    },
+    {
+      "id": "PARENTING",
+      "label": "Parenting",
+      "group": "Apps"
+    },
+    {
+      "id": "PERSONALIZATION",
+      "label": "Personalisation",
+      "group": "Apps"
+    },
+    {
+      "id": "WATCH_FACE",
+      "label": "Personalisation",
+      "group": "Apps"
+    },
+    {
+      "id": "ANDROID_WEAR",
+      "label": "Personalisation",
+      "group": "Apps"
+    },
+    {
+      "id": "PHOTOGRAPHY",
+      "label": "Photography",
+      "group": "Apps"
+    },
+    {
+      "id": "PRODUCTIVITY",
+      "label": "Productivity",
+      "group": "Apps"
+    },
+    {
+      "id": "SHOPPING",
+      "label": "Shopping",
+      "group": "Apps"
+    },
+    {
+      "id": "SOCIAL",
+      "label": "Social",
+      "group": "Apps"
+    },
+    {
+      "id": "SPORTS",
+      "label": "Sports",
+      "group": "Apps"
+    },
+    {
+      "id": "TOOLS",
+      "label": "Tools",
+      "group": "Apps"
+    },
+    {
+      "id": "TRAVEL_AND_LOCAL",
+      "label": "Travel & Local",
+      "group": "Apps"
+    },
+    {
+      "id": "VIDEO_PLAYERS",
+      "label": "Video Players & Editors",
+      "group": "Apps"
+    },
+    {
+      "id": "WEATHER",
+      "label": "Weather",
+      "group": "Apps"
+    },
+    {
+      "id": "FAMILY_BRAINGAMES",
+      "label": "Board",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_ACTION",
+      "label": "Casual",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_CREATE",
+      "label": "Casual",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_EDUCATION",
+      "label": "Educational",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_PRETEND",
+      "label": "Entertainment",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_MUSICVIDEO",
+      "label": "Music",
+      "group": "Family"
+    },
+    {
+      "id": "GAME_ACTION",
+      "label": "Action",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_ADVENTURE",
+      "label": "Adventure",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_ARCADE",
+      "label": "Arcade",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_BOARD",
+      "label": "Board",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_CARD",
+      "label": "Card",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_CASINO",
+      "label": "Casino",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_CASUAL",
+      "label": "Casual",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_EDUCATIONAL",
+      "label": "Educational",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_MUSIC",
+      "label": "Music",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_PUZZLE",
+      "label": "Puzzle",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_RACING",
+      "label": "Racing",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_ROLE_PLAYING",
+      "label": "Role Playing",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_SIMULATION",
+      "label": "Simulation",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_SPORTS",
+      "label": "Sports",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_STRATEGY",
+      "label": "Strategy",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_TRIVIA",
+      "label": "Trivia",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_WORD",
+      "label": "Word",
+      "group": "Games"
+    }
+  ],
+  "US": [
+    {
+      "id": "APPLICATION",
+      "label": "All Apps (Overall Chart)",
+      "group": "Apps"
+    },
+    {
+      "id": "FAMILY",
+      "label": "All Family (Overall Chart)",
+      "group": "Family"
+    },
+    {
+      "id": "GAME",
+      "label": "All Games (Overall Chart)",
+      "group": "Games"
+    },
+    {
+      "id": "ART_AND_DESIGN",
+      "label": "Art & Design",
+      "group": "Apps"
+    },
+    {
+      "id": "AUTO_AND_VEHICLES",
+      "label": "Auto & Vehicles",
+      "group": "Apps"
+    },
+    {
+      "id": "BEAUTY",
+      "label": "Beauty",
+      "group": "Apps"
+    },
+    {
+      "id": "BOOKS_AND_REFERENCE",
+      "label": "Books & Reference",
+      "group": "Apps"
+    },
+    {
+      "id": "BUSINESS",
+      "label": "Business",
+      "group": "Apps"
+    },
+    {
+      "id": "COMICS",
+      "label": "Comics",
+      "group": "Apps"
+    },
+    {
+      "id": "COMMUNICATION",
+      "label": "Communication",
+      "group": "Apps"
+    },
+    {
+      "id": "DATING",
+      "label": "Dating",
+      "group": "Apps"
+    },
+    {
+      "id": "EDUCATION",
+      "label": "Education",
+      "group": "Apps"
+    },
+    {
+      "id": "ENTERTAINMENT",
+      "label": "Entertainment",
+      "group": "Apps"
+    },
+    {
+      "id": "EVENTS",
+      "label": "Events",
+      "group": "Apps"
+    },
+    {
+      "id": "FINANCE",
+      "label": "Finance",
+      "group": "Apps"
+    },
+    {
+      "id": "FOOD_AND_DRINK",
+      "label": "Food & Drink",
+      "group": "Apps"
+    },
+    {
+      "id": "HEALTH_AND_FITNESS",
+      "label": "Health & Fitness",
+      "group": "Apps"
+    },
+    {
+      "id": "HOUSE_AND_HOME",
+      "label": "House & Home",
+      "group": "Apps"
+    },
+    {
+      "id": "LIBRARIES_AND_DEMO",
+      "label": "Libraries & Demo",
+      "group": "Apps"
+    },
+    {
+      "id": "LIFESTYLE",
+      "label": "Lifestyle",
+      "group": "Apps"
+    },
+    {
+      "id": "MAPS_AND_NAVIGATION",
+      "label": "Maps & Navigation",
+      "group": "Apps"
+    },
+    {
+      "id": "MEDICAL",
+      "label": "Medical",
+      "group": "Apps"
+    },
+    {
+      "id": "MUSIC_AND_AUDIO",
+      "label": "Music & Audio",
+      "group": "Apps"
+    },
+    {
+      "id": "ANDROID_WEAR",
+      "label": "Music & Audio",
+      "group": "Apps"
+    },
+    {
+      "id": "NEWS_AND_MAGAZINES",
+      "label": "News & Magazines",
+      "group": "Apps"
+    },
+    {
+      "id": "PARENTING",
+      "label": "Parenting",
+      "group": "Apps"
+    },
+    {
+      "id": "PERSONALIZATION",
+      "label": "Personalization",
+      "group": "Apps"
+    },
+    {
+      "id": "WATCH_FACE",
+      "label": "Personalization",
+      "group": "Apps"
+    },
+    {
+      "id": "PHOTOGRAPHY",
+      "label": "Photography",
+      "group": "Apps"
+    },
+    {
+      "id": "PRODUCTIVITY",
+      "label": "Productivity",
+      "group": "Apps"
+    },
+    {
+      "id": "SHOPPING",
+      "label": "Shopping",
+      "group": "Apps"
+    },
+    {
+      "id": "SOCIAL",
+      "label": "Social",
+      "group": "Apps"
+    },
+    {
+      "id": "SPORTS",
+      "label": "Sports",
+      "group": "Apps"
+    },
+    {
+      "id": "TOOLS",
+      "label": "Tools",
+      "group": "Apps"
+    },
+    {
+      "id": "TRAVEL_AND_LOCAL",
+      "label": "Travel & Local",
+      "group": "Apps"
+    },
+    {
+      "id": "VIDEO_PLAYERS",
+      "label": "Video Players & Editors",
+      "group": "Apps"
+    },
+    {
+      "id": "WEATHER",
+      "label": "Weather",
+      "group": "Apps"
+    },
+    {
+      "id": "FAMILY_ACTION",
+      "label": "Arcade",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_EDUCATION",
+      "label": "Education",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_CREATE",
+      "label": "Educational",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_MUSICVIDEO",
+      "label": "Educational",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_PRETEND",
+      "label": "Educational",
+      "group": "Family"
+    },
+    {
+      "id": "FAMILY_BRAINGAMES",
+      "label": "Puzzle",
+      "group": "Family"
+    },
+    {
+      "id": "GAME_ACTION",
+      "label": "Action",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_ADVENTURE",
+      "label": "Adventure",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_ARCADE",
+      "label": "Arcade",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_BOARD",
+      "label": "Board",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_CARD",
+      "label": "Card",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_CASINO",
+      "label": "Casino",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_CASUAL",
+      "label": "Casual",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_EDUCATIONAL",
+      "label": "Educational",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_MUSIC",
+      "label": "Music",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_PUZZLE",
+      "label": "Puzzle",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_RACING",
+      "label": "Racing",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_ROLE_PLAYING",
+      "label": "Role Playing",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_SIMULATION",
+      "label": "Simulation",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_SPORTS",
+      "label": "Sports",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_STRATEGY",
+      "label": "Strategy",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_TRIVIA",
+      "label": "Trivia",
+      "group": "Games"
+    },
+    {
+      "id": "GAME_WORD",
+      "label": "Word",
+      "group": "Games"
+    }
+  ]
+}

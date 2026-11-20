@@ -1,0 +1,133 @@
+name: play-pulse
+
+on:
+  schedule:
+    - cron: '30 18 * * *' # 00:00 IST
+  workflow_dispatch:
+    inputs:
+      limit_categories:
+        description: 'Scrape only the first N categories (empty = all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: play-pulse
+  cancel-in-progress: false
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIMIT_CATEGORIES: ${{ inputs.limit_categories }}
+      # Public repo: artifacts are downloadable by anyone, so history is encrypted with this key.
+      PULSE_HISTORY_KEY: ${{ secrets.PULSE_HISTORY_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Require encryption key
+        run: |
+          [ -n "$PULSE_HISTORY_KEY" ] || { echo "::error::PULSE_HISTORY_KEY secret is not set"; exit 1; }
+
+      - name: Restore history from last successful run
+        run: |
+          set -euo pipefail
+          mkdir -p pulse/out
+          RUN_ID=$(gh run list --workflow play-pulse.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+          HAS_ARTIFACT=""
+          if [ -n "$RUN_ID" ]; then
+            HAS_ARTIFACT=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" \
+              --jq '[.artifacts[] | select(.name == "pulse-history" and (.expired | not))] | length')
+          fi
+          if [ -n "$HAS_ARTIFACT" ] && [ "$HAS_ARTIFACT" != "0" ]; then
+            echo "Restoring pulse-history from run $RUN_ID"
+            gh run download "$RUN_ID" --name pulse-history --dir "$RUNNER_TEMP/enc"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:PULSE_HISTORY_KEY \
+              -in "$RUNNER_TEMP/enc/history.tar.gz.enc" | tar -xz -C pulse/out
+          else
+            echo "No successful run with pulse-history: seeding from pulse/seed"
+            python3 pulse/import_seed.py --from-seed pulse/seed --history pulse/out
+          fi
+          ls pulse/out
+
+      - name: Scrape
+        run: |
+          set -o pipefail
+          ARGS=(--country all --out pulse/out)
+          if [ -n "$LIMIT_CATEGORIES" ]; then ARGS+=(--limit-categories "$LIMIT_CATEGORIES"); fi
+          node pulse/scrape.mjs "${ARGS[@]}" 2>&1 | tee "$RUNNER_TEMP/scrape.log"
+
+      - name: Prune history
+        run: python3 pulse/prune.py --history pulse/out
+
+      - name: Build site data
+        run: python3 pulse/build.py --history pulse/out --out pulse/site
+
+      - name: Encrypt history
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/enc-out"
+          tar -czf - -C pulse/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -pass env:PULSE_HISTORY_KEY -out "$RUNNER_TEMP/enc-out/history.tar.gz.enc"
+          ls -l "$RUNNER_TEMP/enc-out"
+
+      # Only the encrypted history is uploaded. The built site is never uploaded as an artifact:
+      # artifacts on a public repo are downloadable by anyone; the site lives behind Cloudflare Access.
+      - name: Upload encrypted history
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pulse-history
+          path: ${{ runner.temp }}/enc-out/history.tar.gz.enc
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4 pages deploy pulse/site --project-name play-pulse --branch main --commit-dirty=true > /dev/null 2>&1 && echo "Deployed" || { echo "::error::Cloudflare deploy failed"; exit 1; }
+
+      - name: Step summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os, re
+          log = os.environ.get("RUNNER_TEMP", "/tmp") + "/scrape.log"
+          rows = []
+          pat = re.compile(r"^(IN|US) (\S+): charts (\d+)/(\d+) \(failed (\d+)\).*apps (\d+) \(details failed (\d+)\)")
+          if os.path.exists(log):
+              for line in open(log, encoding="utf-8"):
+                  m = pat.match(line)
+                  if m:
+                      cc, day, ok, total, cf, apps, af = m.groups()
+                      rows.append((cc, day, int(ok), int(total), int(cf), int(apps) - int(af), int(af)))
+          out = ["## Play Pulse", "", "| Country | Date | Charts ok | Charts failed | Apps ok | Apps failed |", "|---|---|---|---|---|---|"]
+          for cc, day, ok, total, cf, aok, af in rows:
+              out.append(f"| {cc} | {day} | {ok}/{total} | {cf} | {aok} | {af} |")
+          if not rows:
+              out.append("No scrape results (scrape did not complete).")
+          out += ["", "| Payload | Bytes |", "|---|---|"]
+          for name in ("payload.js", "payload_us.js"):
+              p = os.path.join("pulse", "site", "data", name)
+              out.append(f"| {name} | {os.path.getsize(p) if os.path.exists(p) else 'missing'} |")
+          desc = os.path.join("pulse", "site", "data", "desc")
+          total = sum(os.path.getsize(os.path.join(desc, f)) for f in os.listdir(desc)) if os.path.isdir(desc) else 0
+          out.append(f"| desc/ (26 shards) | {total} |")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write("\n".join(out) + "\n")
+          PY
