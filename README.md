@@ -23,4 +23,3 @@ Details, flags and local runs: [`pulse/README.md`](pulse/README.md).
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account |
 | `PULSE_HISTORY_KEY` | Encrypts the history artifact. If lost, set a new one; the next run re-seeds from `pulse/seed/` |
 
-`pulse/site/` (index.html, app.js, styles.css) is the Play Pulse frontend from https://github.com/rhlKumar/play_store.
