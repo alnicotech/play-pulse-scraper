@@ -668,6 +668,7 @@ table.data-table tbody tr:hover th {
   table.data-table td:nth-child(10)::before { content: var(--label-10) ": "; }
   table.data-table td:nth-child(11)::before { content: var(--label-11) ": "; }
   table.data-table td:nth-child(12)::before { content: var(--label-12) ": "; }
+  table.data-table td:nth-child(13)::before { content: var(--label-13) ": "; }
 }
 
 /* Compact App Cell Styling */

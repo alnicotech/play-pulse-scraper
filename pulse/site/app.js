@@ -105,8 +105,8 @@
     activeTab: "month", // 'all' | 'yesterday' | 'week' | 'month'
     global: {
       verticals: new Set(["apps"]),
-      monetization: new Set(["none"]),
-      exclusiveOnly: false,
+      monetization: new Set(["iap", "none"]),
+      exclusiveOnly: true,
     },
     all: {
       search: "",
@@ -203,6 +203,15 @@
     if (vel === null || vel === undefined) return "—";
     const spanTxt = vw ? `/ day (${vw})` : vd ? `/ day (${vd}d)` : `/ day`;
     return `<strong>${fmtNum(vel)}</strong><span class="sub-detail">${spanTxt}</span>`;
+  }
+
+  function renderPeakDeltaHtml(pd15, pdt) {
+    if (pd15 === null || pd15 === undefined) return "—";
+    const dateSub = pdt ? `<span class="sub-detail">${esc(pdt.slice(5))}</span>` : "";
+    if (pd15 > 0) {
+      return `<span style="color:var(--success);font-weight:600;" title="Peak consecutive-day gain on ${esc(pdt || "")}">${fmtSigned(pd15)}</span>${dateSub}`;
+    }
+    return `<span style="color:var(--text-muted);">${fmtSigned(pd15)}</span>${dateSub}`;
   }
 
   function renderDevLink(devName) {
@@ -327,9 +336,10 @@
     const isDefault =
       state.global.verticals.size === 1 &&
       state.global.verticals.has("apps") &&
-      state.global.monetization.size === 1 &&
+      state.global.monetization.size === 2 &&
+      state.global.monetization.has("iap") &&
       state.global.monetization.has("none") &&
-      !state.global.exclusiveOnly;
+      state.global.exclusiveOnly;
     const resetBtn = document.getElementById("globalResetBtn");
     if (resetBtn) resetBtn.hidden = isDefault;
   }
@@ -633,7 +643,7 @@
 
     const tbody = document.getElementById("allAppsTbody");
     if (slice.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">No apps match the current filters.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">No apps match the current filters.</td></tr>`;
     } else {
       const catScope = s.category;
       const rowsHtml = slice.map((a) => {
@@ -675,6 +685,9 @@
             </td>
             <td class="mono-num">
               ${renderInstallDeltaHtml(a.id7)}
+            </td>
+            <td class="mono-num">
+              ${renderPeakDeltaHtml(a.pd15, a.pdt)}
             </td>
             <td class="mono-num">
               ${renderVelHtml(a.vel, a.vd, a.vw)}
@@ -796,6 +809,7 @@
         im: a.im !== null ? a.im : prevIm,
         ie: a.ie !== null ? a.ie : prevIe,
         vel: a.vel,
+        pd15: a.pd15,
         rt: a.rt,
         ro: a.ro,
         curr_rank: currRank,
@@ -871,7 +885,7 @@
 
     const tbody = document.getElementById("breakoutTbody");
     if (slice.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2rem;color:var(--text-secondary);">No breakout apps in this bucket match the selected filters.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2rem;color:var(--text-secondary);">No breakout apps in this bucket match the selected filters.</td></tr>`;
     } else {
       tbody.innerHTML = slice.map((r) => {
         const a = r.app;
@@ -915,6 +929,9 @@
             </td>
             <td class="mono-num">
               ${renderInstallDeltaHtml(r.install_delta)}
+            </td>
+            <td class="mono-num">
+              ${renderPeakDeltaHtml(a.pd15, a.pdt)}
             </td>
             <td class="mono-num">
               ${renderVelHtml(r.vel, a.vd, a.vw)}
@@ -1002,7 +1019,7 @@
 
     const tbody = document.getElementById("movementTbody");
     if (slice.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--text-secondary);">No apps match the selected movement filters.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2rem;color:var(--text-secondary);">No apps match the selected movement filters.</td></tr>`;
     } else {
       tbody.innerHTML = slice.map((r) => {
         const a = r.app;
@@ -1053,6 +1070,9 @@
             </td>
             <td class="mono-num">
               ${renderInstallDeltaHtml(r.install_delta)}
+            </td>
+            <td class="mono-num">
+              ${renderPeakDeltaHtml(a.pd15, a.pdt)}
             </td>
             <td class="mono-num">
               ${renderVelHtml(r.vel, a.vd, a.vw)}
@@ -1199,6 +1219,7 @@
         <div class="dialog-metric"><div class="label">Best Rank</div><div class="val">${a.br !== null ? "#" + a.br : "Dropped"}</div></div>
         <div class="dialog-metric"><div class="label">Install Tier</div><div class="val">${esc(a.id)}</div></div>
         <div class="dialog-metric"><div class="label">Exact Installs</div><div class="val">${fmtNum(a.ie)}</div></div>
+        <div class="dialog-metric"><div class="label">Peak 1d Δ (15d)</div><div class="val">${a.pd15 !== null && a.pd15 !== undefined ? fmtSigned(a.pd15) + (a.pdt ? ` (${a.pdt.slice(5)})` : "") : "—"}</div></div>
         <div class="dialog-metric"><div class="label">7d Vel / Day</div><div class="val">${a.vel !== null ? fmtNum(a.vel) + (a.vw ? ` (${a.vw})` : a.vd ? ` (${a.vd}d)` : "") : "—"}</div></div>
         <div class="dialog-metric"><div class="label">Exact Rating</div><div class="val">${a.rt !== null ? a.rt.toFixed(2) + " ★" : "—"}</div></div>
         <div class="dialog-metric"><div class="label">Total Ratings</div><div class="val">${fmtNum(a.rc)}</div></div>
@@ -1318,7 +1339,7 @@
 
     const tbody = document.getElementById("devAppsTbody");
     if (!apps.length) {
-      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2rem;color:var(--text-secondary);">No apps found for this developer.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:2rem;color:var(--text-secondary);">No apps found for this developer.</td></tr>`;
       return;
     }
 
@@ -1387,6 +1408,7 @@
         <td><span class="badge ${TARGET_BUCKETS.includes(a.im) ? "badge-new" : "badge-neutral"}">${esc(a.id || fmtBucket(a.im))}</span></td>
         <td class="mono-num"><strong>${fmtNum(a.ie)}</strong></td>
         <td class="mono-num">${renderInstallDeltaHtml(a.id7)}</td>
+        <td class="mono-num">${renderPeakDeltaHtml(a.pd15, a.pdt)}</td>
         <td class="mono-num">${renderVelHtml(a.vel, a.vd, a.vw)}</td>
         <td class="mono-num">
           ${a.rt !== null && a.rt !== undefined ? `<span class="badge ${a.rt >= 4.3 ? "badge-up" : a.rt < 3.5 ? "badge-down" : "badge-neutral"}">${a.rt.toFixed(2)} ★</span>` : "—"}
@@ -1571,15 +1593,16 @@
 
     document.getElementById("globalResetBtn").addEventListener("click", () => {
       state.global.verticals = new Set(["apps"]);
-      state.global.monetization = new Set(["none"]);
-      state.global.exclusiveOnly = false;
+      state.global.monetization = new Set(["iap", "none"]);
+      state.global.exclusiveOnly = true;
       document.querySelectorAll("#globalVerticalGroup .multi-chip").forEach((b) => {
         b.setAttribute("aria-pressed", b.getAttribute("data-u-vert") === "apps" ? "true" : "false");
       });
       document.querySelectorAll("#globalMonetizationGroup .multi-chip").forEach((b) => {
-        b.setAttribute("aria-pressed", b.getAttribute("data-u-mon") === "none" ? "true" : "false");
+        const mon = b.getAttribute("data-u-mon");
+        b.setAttribute("aria-pressed", mon === "iap" || mon === "none" ? "true" : "false");
       });
-      if (exclChipBtn) exclChipBtn.setAttribute("aria-pressed", "false");
+      if (exclChipBtn) exclChipBtn.setAttribute("aria-pressed", "true");
       refreshAfterUniversalChange();
     });
 
