@@ -25,6 +25,16 @@ COMPARISONS = (
     ("week", "Compared with Last Week", 7),
     ("month", "Compared with Last Month", 30),
 )
+# Install growth window (days before the app's reference run, see install_change): the run nearest
+# 14 days back, within 11-21, to the run nearest 7 days back, within 5-10. A tie takes the wider span.
+GROWTH_START_TARGET, GROWTH_START_RANGE = 14, (11, 21)
+GROWTH_END_TARGET, GROWTH_END_RANGE = 7, (5, 10)
+# Without both ends: reference run against the run nearest 7 days back, within 1-14, older on a tie.
+FALLBACK_TARGET, FALLBACK_RANGE = 7, (1, 14)
+# Without any base run: installs since release, for apps released at most this many days before the reference run.
+AGE_RULE_MAX_DAYS = 7
+# Peak 1d delta: largest gain between two consecutive daily runs whose later day is at most this many days back.
+PEAK_WINDOW_DAYS = 15
 # Play minInstalls buckets -> Indian labels (exact match on minInstalls).
 INSTALL_LABELS = [
     (0, "0+"), (1, "1+"), (5, "5+"), (10, "10+"), (50, "50+"), (100, "100+"), (500, "500+"),
@@ -139,6 +149,47 @@ def ymd(d):
     return d.isoformat() if d is not None else None
 
 
+def nearest_day(days, target, day_range, prefer_older):
+    """The day in day_range closest to target; on a tie the older (larger) or newer (smaller) one."""
+    lo, hi = day_range
+    pool = [d for d in days if lo <= d <= hi]
+    if not pool:
+        return None
+    return min(pool, key=lambda d: (abs(d - target), -d if prefer_older else d))
+
+
+def install_change(installs, age_at_ref):
+    """(vd, vw, id7) from {days before the reference run: maxInstalls}; installs[0] is the reference run.
+
+    The reference run is the latest run for an app in the latest charts, otherwise the app's newest run.
+    """
+    start = nearest_day(installs, GROWTH_START_TARGET, GROWTH_START_RANGE, prefer_older=True)
+    end = nearest_day(installs, GROWTH_END_TARGET, GROWTH_END_RANGE, prefer_older=False)
+    if start is not None and end is not None:
+        return start - end, f"{start}-{end}d", installs[end] - installs[start]
+    if 0 not in installs:
+        return None, None, None
+    base = nearest_day(installs, FALLBACK_TARGET, FALLBACK_RANGE, prefer_older=True)
+    if base is not None:
+        return base, f"last {base}d", installs[0] - installs[base]
+    if age_at_ref is not None and 1 <= age_at_ref <= AGE_RULE_MAX_DAYS:
+        return age_at_ref, f"{age_at_ref}d age", installs[0]
+    return None, None, None
+
+
+def peak_daily_gain(installs, ref_date):
+    """(pd15, pdt): largest one-day install gain in the peak window and the later day's date; older on a tie."""
+    best = None
+    for d in range(PEAK_WINDOW_DAYS + 1):
+        if d in installs and d + 1 in installs:
+            gain = installs[d] - installs[d + 1]
+            if best is None or gain >= best[0]:
+                best = (gain, d)
+    if best is None:
+        return None, None
+    return best[0], ymd(ref_date - timedelta(days=best[1]))
+
+
 def build_country(cc, runs, categories, generated_at, other_latest_ids):
     """Return (payload dict, latest_ids set, {app_id: html description})."""
     if not runs:
@@ -159,6 +210,13 @@ def build_country(cc, runs, categories, generated_at, other_latest_ids):
 
     latest_ranks = ranks_in_run(latest)
     latest_ids = set(latest_ranks)
+
+    # maxInstalls per app for every run in history (not only kept runs): growth looks back up to 21 days.
+    installs_by_run = []
+    for r in runs:
+        by_app = {app_id: ins.get("maxInstalls") for app_id, ins in r["installs"].items()}
+        by_app.update({app_id: det.get("maxInstalls") for app_id, det in r["details"].items()})
+        installs_by_run.append((days_ago(r), by_app))
 
     # Every app charted in any kept run.
     seen = set()
@@ -205,23 +263,18 @@ def build_country(cc, runs, categories, generated_at, other_latest_ids):
         histogram = det.get("histogram")
         released = parse_released(det.get("released"))
         age = (latest_date - released).days if released else None
-        ie_latest = ie
 
-        # Install growth: base = run 7 days back if present, else the oldest run within the window.
-        base_run = None
-        window = [r for r in kept if 1 <= days_ago(r) <= SNAPSHOT_WINDOW_DAYS and app_id in ranks_in_run(r)]
-        window = [r for r in window if install_info(r, app_id) is not None]
-        if window:
-            exact = [r for r in window if days_ago(r) == SNAPSHOT_WINDOW_DAYS]
-            base_run = exact[0] if exact else max(window, key=days_ago)
-        vd = vw = id7 = vel = None
-        if base_run is not None and ie_latest is not None:
-            base_ie = install_info(base_run, app_id)["max"]
-            if base_ie is not None:
-                vd = days_ago(base_run)
-                vw = f"last {vd}d"
-                id7 = ie_latest - base_ie
-                vel = round(id7 / vd, 1)
+        # Install growth and peak daily gain, counted in days before the app's reference run: the latest
+        # run when the app is in the latest charts, otherwise the newest run that has its installs.
+        installs = {d: by_app[app_id] for d, by_app in installs_by_run if by_app.get(app_id) is not None}
+        if in_latest:
+            ref = 0
+        else:
+            ref = min(installs) if installs else 0
+        installs = {d - ref: n for d, n in installs.items() if d >= ref}
+        vd, vw, id7 = install_change(installs, age - ref if age is not None else None)
+        vel = round(id7 / vd, 1) if id7 is not None else None
+        pd15, pdt = peak_daily_gain(installs, latest_date - timedelta(days=ref))
 
         sh = shard_letter(app_id)
         texts = text_latest.get(app_id, {"desc": "", "sum": ""})
@@ -251,6 +304,8 @@ def build_country(cc, runs, categories, generated_at, other_latest_ids):
             "vd": vd,
             "vw": vw,
             "id7": id7,
+            "pd15": pd15,
+            "pdt": pdt,
             "pr": int(det.get("price") or 0),
             "cur": det.get("currency") or "",
             "iap": det.get("IAPRange") or None,

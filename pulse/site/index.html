@@ -88,7 +88,7 @@
 
         <div class="u-filter-group" role="group" aria-label="Filter by Monetization (Multi-select)" id="globalMonetizationGroup">
           <span class="u-filter-label">Monetization:</span>
-          <button type="button" class="multi-chip" data-u-mon="iap" aria-pressed="false">
+          <button type="button" class="multi-chip" data-u-mon="iap" aria-pressed="true">
             <span class="chip-check">✓</span>
             <span>💎 IAP</span>
             <span class="chip-count" id="uCountMon-iap">0</span>
@@ -108,7 +108,7 @@
         <div class="u-divider" aria-hidden="true"></div>
 
         <div class="u-filter-group" role="group" aria-label="Filter by Country Chart Exclusivity">
-          <button type="button" class="multi-chip" id="globalExclusiveBtn" aria-pressed="false" title="Only apps charting in India Top 200 (not in US Top 200)">
+          <button type="button" class="multi-chip" id="globalExclusiveBtn" aria-pressed="true" title="Only apps charting in India Top 200 (not in US Top 200)">
             <span class="chip-check">✓</span>
             <span id="uExclLabel">🇮🇳 IN Charts Only</span>
             <span class="chip-count" id="uCountExcl">0</span>
@@ -185,7 +185,7 @@
 
         <!-- Responsive Table (modern-web-guidance: responsive-table) -->
         <div tabindex="0" role="region" aria-labelledby="allTableCaption" class="table-wrapper">
-          <table class="data-table" id="allAppsTable" style="--label-2:'Rank';--label-3:'Category';--label-4:'Tier';--label-5:'Exact Installs';--label-6:'7d Install Δ';--label-7:'7d Vel / Day';--label-8:'Rating';--label-9:'Ratings / Reviews';--label-10:'Released';--label-11:'Updated';--label-12:'Monetization & Dev';">
+          <table class="data-table" id="allAppsTable" style="--label-2:'Rank';--label-3:'Category';--label-4:'Tier';--label-5:'Exact Installs';--label-6:'14–7d Install Δ';--label-7:'Peak 1d Δ (15d)';--label-8:'7d Vel / Day';--label-9:'Rating';--label-10:'Ratings / Reviews';--label-11:'Released';--label-12:'Updated';--label-13:'Monetization & Dev';">
             <caption id="allTableCaption">All latest ranked Google Play apps with sortable metadata</caption>
             <thead>
               <tr>
@@ -195,6 +195,7 @@
                 <th scope="col" class="sortable" data-sort="im">Tier</th>
                 <th scope="col" class="sortable" data-sort="ie">Exact Installs</th>
                 <th scope="col" class="sortable" data-sort="id7" title="Installs gained in the 14–7d velocity window (or latest available)">14–7d Install Δ</th>
+                <th scope="col" class="sortable" data-sort="pd15" title="Highest single consecutive-day install delta in the last 15 days">Peak 1d Δ (15d)</th>
                 <th scope="col" class="sortable" data-sort="vel" aria-sort="descending" title="Daily velocity over T-14d to T-7d (avoids Play Store recent-day lag)">7d Vel / Day ▼</th>
                 <th scope="col" class="sortable" data-sort="rt">Rating</th>
                 <th scope="col" class="sortable" data-sort="rc">Ratings &amp; Reviews</th>
@@ -264,7 +265,7 @@
         </div>
 
         <div tabindex="0" role="region" aria-labelledby="breakoutTableCaption" class="table-wrapper">
-          <table class="data-table" id="breakoutTable" style="--label-2:'Breakout Status';--label-3:'Rank & Move';--label-4:'Category';--label-5:'Install Tier';--label-6:'Exact Installs';--label-7:'Install Δ';--label-8:'7d Vel / Day';--label-9:'Rating & Reviews';--label-10:'Released On';--label-11:'Monetization & Dev';">
+          <table class="data-table" id="breakoutTable" style="--label-2:'Breakout Status';--label-3:'Rank & Move';--label-4:'Category';--label-5:'Install Tier';--label-6:'Exact Installs';--label-7:'Install Δ';--label-8:'Peak 1d Δ (15d)';--label-9:'7d Vel / Day';--label-10:'Rating & Reviews';--label-11:'Released On';--label-12:'Monetization & Dev';">
             <caption id="breakoutTableCaption">New and tier-graduated apps in 50K, 1L, 5L, and 10L download buckets</caption>
             <thead>
               <tr>
@@ -275,6 +276,7 @@
                 <th scope="col" class="sortable" data-bsort="im">Download Bucket</th>
                 <th scope="col" class="sortable" data-bsort="ie">Exact Installs</th>
                 <th scope="col" class="sortable" data-bsort="install_delta" title="Installs gained vs selected baseline snapshot">Install Δ</th>
+                <th scope="col" class="sortable" data-bsort="pd15" title="Highest single consecutive-day install delta in the last 15 days">Peak 1d Δ (15d)</th>
                 <th scope="col" class="sortable" data-bsort="vel" aria-sort="descending" title="Daily velocity over T-14d to T-7d (avoids Play Store recent-day lag)">7d Vel / Day ▼</th>
                 <th scope="col" class="sortable" data-bsort="rt">Rating &amp; Reviews</th>
                 <th scope="col" class="sortable" data-bsort="ro">Released On</th>
@@ -327,7 +329,7 @@
         </div>
 
         <div tabindex="0" role="region" aria-labelledby="movementTableCaption" class="table-wrapper">
-          <table class="data-table" id="movementTable" style="--label-2:'Rank Change';--label-3:'Prev → Curr Rank';--label-4:'Category';--label-5:'Install Tier';--label-6:'Exact Installs';--label-7:'Install Δ';--label-8:'7d Vel / Day';--label-9:'Rating & Reviews';--label-10:'Released On';">
+          <table class="data-table" id="movementTable" style="--label-2:'Rank Change';--label-3:'Prev → Curr Rank';--label-4:'Category';--label-5:'Install Tier';--label-6:'Exact Installs';--label-7:'Install Δ';--label-8:'Peak 1d Δ (15d)';--label-9:'7d Vel / Day';--label-10:'Rating & Reviews';--label-11:'Released On';">
             <caption id="movementTableCaption">Combined rank changes between current run and baseline run</caption>
             <thead>
               <tr>
@@ -338,6 +340,7 @@
                 <th scope="col" class="sortable" data-msort="im">Install Tier</th>
                 <th scope="col" class="sortable" data-msort="ie">Exact Installs</th>
                 <th scope="col" class="sortable" data-msort="install_delta" title="Installs gained vs selected baseline snapshot">Install Δ</th>
+                <th scope="col" class="sortable" data-msort="pd15" title="Highest single consecutive-day install delta in the last 15 days">Peak 1d Δ (15d)</th>
                 <th scope="col" class="sortable" data-msort="vel" aria-sort="descending" title="Daily velocity over T-14d to T-7d (avoids Play Store recent-day lag)">7d Vel / Day ▼</th>
                 <th scope="col" class="sortable" data-msort="rt">Rating &amp; Reviews</th>
                 <th scope="col" class="sortable" data-msort="ro">Released On</th>
@@ -400,7 +403,7 @@
     </div>
     <div class="dialog-body" style="padding:0.75rem 1rem;">
       <div tabindex="0" role="region" aria-labelledby="devTableCaption" class="table-wrapper" style="max-block-size:calc(90vh - 120px);">
-        <table class="data-table" id="devAppsTable" style="--label-2:'Best Rank & Charts';--label-3:'Category & Segment';--label-4:'Install Tier';--label-5:'Exact Installs';--label-6:'7d Install Δ';--label-7:'7d Vel / Day';--label-8:'Rating';--label-9:'Ratings / Reviews / 1★-5★';--label-10:'Released On';--label-11:'Updated On';--label-12:'Monetization & Contact';">
+        <table class="data-table" id="devAppsTable" style="--label-2:'Best Rank & Charts';--label-3:'Category & Segment';--label-4:'Install Tier';--label-5:'Exact Installs';--label-6:'14–7d Install Δ';--label-7:'Peak 1d Δ (15d)';--label-8:'7d Vel / Day';--label-9:'Rating';--label-10:'Ratings / Reviews / 1★-5★';--label-11:'Released On';--label-12:'Updated On';--label-13:'Monetization & Contact';">
           <caption id="devTableCaption">All apps by selected developer with complete metadata</caption>
           <thead>
             <tr>
@@ -410,6 +413,7 @@
               <th scope="col" class="sortable" data-dsort="im">Install Tier</th>
               <th scope="col" class="sortable" data-dsort="ie">Exact Installs</th>
               <th scope="col" class="sortable" data-dsort="id7">14–7d Install Δ</th>
+              <th scope="col" class="sortable" data-dsort="pd15" title="Highest single consecutive-day install delta in the last 15 days">Peak 1d Δ (15d)</th>
               <th scope="col" class="sortable" data-dsort="vel" aria-sort="descending">7d Vel / Day ▼</th>
               <th scope="col" class="sortable" data-dsort="rt">Rating</th>
               <th scope="col" class="sortable" data-dsort="rc">Ratings / Reviews / Histogram</th>
