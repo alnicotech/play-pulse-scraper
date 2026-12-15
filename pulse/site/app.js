@@ -114,6 +114,7 @@
       tier: "ALL",
       age: "ALL",
       rating: "ALL",
+      metaAds: "ALL",
       sortCol: "vel",
       sortDir: "desc",
       page: 1,
@@ -556,6 +557,7 @@
     state.all.tier = "ALL";
     state.all.age = "ALL";
     state.all.rating = "ALL";
+    state.all.metaAds = "ALL";
     state.all.sortCol = "vel";
     state.all.sortDir = "desc";
     state.all.page = 1;
@@ -567,6 +569,7 @@
     document.getElementById("allTierSelect").value = state.all.tier;
     document.getElementById("allAgeSelect").value = state.all.age;
     document.getElementById("allRatingSelect").value = state.all.rating;
+    document.getElementById("allMetaAdsSelect").value = state.all.metaAds;
 
     document.querySelectorAll("#allQuickTierPills .filter-pill").forEach((btn) => {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-tier") === state.all.tier ? "true" : "false");
@@ -601,6 +604,10 @@
         }
       }
 
+      const ma = metaAdsFor(a);
+      a._man = ma && ma.fresh > 0 ? ma.n : null;
+      if (s.metaAds !== "ALL" && !matchesMetaAdsFilter(ma, s.metaAds)) continue;
+
       if (q && !matchesSearch(a, q)) continue;
       out.push(a);
     }
@@ -608,7 +615,67 @@
     sortAppList(out, s.sortCol, s.sortDir, cat);
     s.filtered = out;
     s.page = 1;
+    renderMetaAdsStatus();
     renderAllTable();
+  }
+
+  // ---- Meta ads (from data/meta_ads.js, served by functions/data/meta_ads.js.js) ----
+  const MA_LABELS = { DD: "Doubling down", GR: "Growing", ST: "Steady", PB: "Pulling back", OO: "Old ads only", NA: "No ads" };
+  const MA_BADGE = { DD: "badge-up", GR: "badge-new", PB: "badge-down", OO: "badge-neutral", ST: "badge-neutral", NA: "badge-neutral" };
+
+  function metaAdsCountry() {
+    return ((window.PLAY_META_ADS || {})[state.country || "IN"]) || null;
+  }
+
+  // Returns null when the app was never scanned; fresh: 2 = <=8d, 1 = 9-14d, 0 = older (shown greyed, not filtered on)
+  function metaAdsFor(a) {
+    const c = metaAdsCountry();
+    const r = c && c.by_pkg ? c.by_pkg[a.p] : null;
+    if (!r) return null;
+    const [n, l7, l30, dc, m, s, cp, q] = r;
+    const ageDays = s ? (Date.now() - Date.parse(s)) / 86400000 : Infinity;
+    return { n, l7, l30, dc, m, s, cp, q, ageDays, fresh: ageDays <= 8 ? 2 : ageDays <= 14 ? 1 : 0 };
+  }
+
+  function matchesMetaAdsFilter(ma, f) {
+    if (f === "UNSCANNED") return !ma;
+    if (!ma || ma.fresh === 0) return false;
+    if (f === "RUNNING") return ma.n > 0;
+    if (f === "NONE") return ma.n === 0;
+    if (f === "DD") return ma.m === "DD";
+    if (f === "DDGR") return ma.m === "DD" || ma.m === "GR";
+    return true;
+  }
+
+  function renderMetaAdsHtml(a) {
+    const ma = metaAdsFor(a);
+    if (!ma) return `<span class="sub-detail">no scan</span>`;
+    const lib = `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${encodeURIComponent(state.country || "IN")}&search_type=keyword_unordered&q=${encodeURIComponent(ma.q || a.t)}`;
+    const date = ma.s ? ma.s.slice(0, 10) : "";
+    if (ma.fresh === 0) {
+      return `<span class="sub-detail" style="opacity:.6">last scanned ${esc(date)}</span>`;
+    }
+    const count = ma.cp ? `${ma.n}+` : String(ma.n);
+    const dc = ma.dc !== null && ma.dc !== undefined && ma.dc !== 0
+      ? ` <span class="sub-detail">${ma.dc > 0 ? "+" : ""}${ma.dc}</span>` : "";
+    const badge = ma.n > 0 && ma.m && ma.m !== "ST" && ma.m !== "NA"
+      ? `<div><span class="badge ${MA_BADGE[ma.m] || "badge-neutral"}">${esc(MA_LABELS[ma.m] || ma.m)}</span></div>` : "";
+    const days = Math.max(0, Math.floor(ma.ageDays));
+    return `<div style="${ma.fresh === 1 ? "opacity:.7" : ""}"><a href="${esc(lib)}" target="_blank" rel="noopener noreferrer"><strong>${esc(ma.n === 0 ? "0 found" : count)}</strong></a>${dc}
+      ${badge}
+      ${ma.l7 ? `<span class="sub-detail">${ma.l7} new in 7d</span>` : ""}
+      <span class="sub-detail">scanned ${days === 0 ? "today" : days + "d ago"}</span></div>`;
+  }
+
+  function renderMetaAdsStatus() {
+    const el = document.getElementById("metaAdsStatus");
+    if (!el) return;
+    const c = metaAdsCountry();
+    if (!c || !c.by_pkg) { el.textContent = "Meta ads: no scan yet"; return; }
+    const n = Object.keys(c.by_pkg).length;
+    const newest = Object.values(c.by_pkg).reduce((m, r) => (r[5] && r[5] > m ? r[5] : m), "");
+    const stale = newest && (Date.now() - Date.parse(newest)) / 86400000 > 14;
+    el.textContent = stale ? `Meta ads: stale since ${newest.slice(0, 10)}` : `Meta ads: ${n} apps, through ${newest.slice(0, 10)}`;
   }
 
   function sortAppList(arr, col, dir, catScope) {
@@ -643,7 +710,7 @@
 
     const tbody = document.getElementById("allAppsTbody");
     if (slice.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">No apps match the current filters.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">No apps match the current filters.</td></tr>`;
     } else {
       const catScope = s.category;
       const rowsHtml = slice.map((a) => {
@@ -693,6 +760,9 @@
               ${renderVelHtml(a.vel, a.vd, a.vw)}
             </td>
             <td class="mono-num">
+              ${renderMetaAdsHtml(a)}
+            </td>
+            <td class="mono-num">
               ${a.rt !== null ? `<span class="badge ${a.rt >= 4.3 ? "badge-up" : a.rt < 3.5 ? "badge-down" : "badge-neutral"}">${a.rt.toFixed(2)} ★</span>` : "—"}
             </td>
             <td class="mono-num">
@@ -708,7 +778,7 @@
               <div>${renderDevLink(a.d)}</div>
               <div class="pill-group" style="margin-block-start:0.15rem;">
                 ${a.iap ? `<span class="badge badge-tier-up" title="${esc(a.iap)}">IAP</span>` : ""}
-                ${a.ads ? `<span class="badge badge-warn">Ads</span>` : ""}
+                ${a.ads ? `<span class="badge badge-warn" title="Contains ads (Play Store)">Ads</span>` : ""}
                 ${a.pr > 0 ? `<span class="badge badge-new">${esc(fmtPrice(a))}</span>` : ""}
                 ${a.em ? `<span class="badge badge-neutral" title="${esc(a.em)}">✉</span>` : ""}
               </div>
@@ -949,7 +1019,7 @@
               <div>${renderDevLink(a.d)}</div>
               <div class="pill-group" style="margin-block-start:0.15rem;">
                 ${a.iap ? `<span class="badge badge-tier-up">IAP</span>` : ""}
-                ${a.ads ? `<span class="badge badge-warn">Ads</span>` : ""}
+                ${a.ads ? `<span class="badge badge-warn" title="Contains ads (Play Store)">Ads</span>` : ""}
               </div>
             </td>
           </tr>
@@ -1368,7 +1438,7 @@
 
       const priceBadge = a.pr > 0 ? `<span class="badge badge-new">${esc(fmtPrice(a))}</span>` : `<span class="badge badge-neutral">Free</span>`;
       const iapBadge = a.iap ? `<span class="badge badge-tier-up" title="${esc(a.iap)}">IAP ${esc(a.iap)}</span>` : "";
-      const adsBadge = a.ads ? `<span class="badge badge-warn">Ads</span>` : "";
+      const adsBadge = a.ads ? `<span class="badge badge-warn" title="Contains ads (Play Store)">Ads</span>` : "";
       const cleanBadge = !a.iap && !a.ads ? `<span class="badge badge-up">None (No IAP/Ads)</span>` : "";
 
       const extraDetails = [];
@@ -1530,6 +1600,11 @@
     });
     document.getElementById("allRatingSelect").addEventListener("change", (e) => {
       state.all.rating = e.target.value;
+      applyAllTabFilters();
+    });
+
+    document.getElementById("allMetaAdsSelect").addEventListener("change", (e) => {
+      state.all.metaAds = e.target.value;
       applyAllTabFilters();
     });
 
@@ -1855,11 +1930,17 @@
         "install_tier", "exact_installs", "install_delta_7d", "vel_7d_per_day", "rating",
         "rating_count", "reviews_count", "released_on", "updated_on",
         "iap_range", "contains_ads", "developer_email", "developer_website",
+        "meta_ads_active", "meta_ads_new_7d", "meta_ads_new_30d", "meta_ads_change", "meta_ads_momentum", "meta_ads_scanned_at",
       ];
-      const rows = state.all.filtered.map((a) => [
-        a.p, a.t, a.d, a.c, a.br, a.id, a.ie, a.id7, a.vel, a.rt,
-        a.rc, a.rv, a.ro, a.uo, a.iap, a.ads ? "yes" : "no", a.em, a.wb,
-      ]);
+      const rows = state.all.filtered.map((a) => {
+        const ma = metaAdsFor(a);
+        return [
+          a.p, a.t, a.d, a.c, a.br, a.id, a.ie, a.id7, a.vel, a.rt,
+          a.rc, a.rv, a.ro, a.uo, a.iap, a.ads ? "yes" : "no", a.em, a.wb,
+          ma ? (ma.cp ? `${ma.n}+` : ma.n) : "", ma ? ma.l7 : "", ma ? ma.l30 : "",
+          ma && ma.dc !== null ? ma.dc : "", ma ? (MA_LABELS[ma.m] || ma.m) : "", ma ? ma.s : "",
+        ];
+      });
       downloadCsv(`play_all_apps_${META.latest_run}.csv`, headers, rows);
     });
 
