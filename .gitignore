@@ -2,3 +2,4 @@ node_modules/
 pulse/out/
 pulse/site/data/
 *.enc
+.wrangler/

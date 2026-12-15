@@ -40,3 +40,15 @@ Copy `index.html`, `app.js`, `styles.css` next to `pulse/build/data/` to view th
 
 - Scrape date is the Asia/Kolkata date at run start. Exit code 1 only when a country got zero charts.
 - Apps are only written to `apps[]` when a run captured their details. Seed runs have installs but no details.
+
+## Meta ads column
+
+`functions/data/meta_ads.js.js` (a Cloudflare Pages Function, deployed with the site from the repo root) serves
+`data/meta_ads.js` from the `META_ADS` KV namespace (`play-pulse-meta-ads`, bound to the Pages project for
+production and preview). The keys `ads_IN` / `ads_US` are written by `pulse_sync.py` in alnicotech/play_store on
+the owner's Mac (Facebook blocks datacenter IPs, so the ad scan cannot run in Actions). No ad data is committed here.
+
+- Missing binding, missing key or a bad document: the column shows "no scan"; nothing else on the page changes.
+- Freshness is computed in the browser: ≤8 days normal, 9–14 days greyed, older shows "last scanned <date>" and
+  is left out of the Meta ads filters.
+- Counts are a floor (one brand-word search, 200-ad cap shown as "200+").

@@ -178,6 +178,16 @@
               <option value="LOW">&lt; 3.5 ★</option>
             </select>
 
+            <select id="allMetaAdsSelect" class="filter-select" aria-label="Meta ads">
+              <option value="ALL">Any Meta ads</option>
+              <option value="RUNNING">Running Meta ads</option>
+              <option value="DD">Doubling down</option>
+              <option value="DDGR">Growing + doubling down</option>
+              <option value="NONE">No Meta ads found</option>
+              <option value="UNSCANNED">Not scanned</option>
+            </select>
+            <span id="metaAdsStatus" class="sub-detail" aria-live="polite"></span>
+
             <button type="button" id="allResetFiltersBtn" class="action-btn">Reset</button>
             <button type="button" id="allExportCsvBtn" class="action-btn">⬇ CSV</button>
           </div>
@@ -185,7 +195,7 @@
 
         <!-- Responsive Table (modern-web-guidance: responsive-table) -->
         <div tabindex="0" role="region" aria-labelledby="allTableCaption" class="table-wrapper">
-          <table class="data-table" id="allAppsTable" style="--label-2:'Rank';--label-3:'Category';--label-4:'Tier';--label-5:'Exact Installs';--label-6:'14–7d Install Δ';--label-7:'Peak 1d Δ (15d)';--label-8:'7d Vel / Day';--label-9:'Rating';--label-10:'Ratings / Reviews';--label-11:'Released';--label-12:'Updated';--label-13:'Monetization & Dev';">
+          <table class="data-table" id="allAppsTable" style="--label-2:'Rank';--label-3:'Category';--label-4:'Tier';--label-5:'Exact Installs';--label-6:'14–7d Install Δ';--label-7:'Peak 1d Δ (15d)';--label-8:'7d Vel / Day';--label-9:'Meta ads';--label-10:'Rating';--label-11:'Ratings / Reviews';--label-12:'Released';--label-13:'Updated';--label-14:'Monetization & Dev';">
             <caption id="allTableCaption">All latest ranked Google Play apps with sortable metadata</caption>
             <thead>
               <tr>
@@ -197,6 +207,7 @@
                 <th scope="col" class="sortable" data-sort="id7" title="Installs gained in the 14–7d velocity window (or latest available)">14–7d Install Δ</th>
                 <th scope="col" class="sortable" data-sort="pd15" title="Highest single consecutive-day install delta in the last 15 days">Peak 1d Δ (15d)</th>
                 <th scope="col" class="sortable" data-sort="vel" aria-sort="descending" title="Daily velocity over T-14d to T-7d (avoids Play Store recent-day lag)">7d Vel / Day ▼</th>
+                <th scope="col" class="sortable" data-sort="_man" title="Active Meta (Facebook/Instagram) ads linking to this app, from the Ad Library. Counts are a floor; 200+ = search cap.">Meta ads</th>
                 <th scope="col" class="sortable" data-sort="rt">Rating</th>
                 <th scope="col" class="sortable" data-sort="rc">Ratings &amp; Reviews</th>
                 <th scope="col" class="sortable" data-sort="ro">Released On</th>
@@ -429,6 +440,7 @@
   </dialog>
 
   <script src="data/payload.js"></script>
+  <script src="data/meta_ads.js" onerror="window.PLAY_META_ADS = {}"></script>
   <script src="app.js"></script>
 </body>
 </html>
