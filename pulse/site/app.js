@@ -637,6 +637,16 @@
     return { n, l7, l30, dc, m, s, cp, q, ageDays, fresh: ageDays <= 8 ? 2 : ageDays <= 14 ? 1 : 0 };
   }
 
+  function metaAdsSortValue(a) {
+    const ma = a ? metaAdsFor(a) : null;
+    return ma && ma.fresh > 0 ? ma.n : null;
+  }
+
+  function metaAdsCsv(a) {
+    const ma = a ? metaAdsFor(a) : null;
+    return ma ? [ma.cp ? `${ma.n}+` : ma.n, ma.l7, MA_LABELS[ma.m] || ma.m, ma.s] : ["", "", "", ""];
+  }
+
   function matchesMetaAdsFilter(ma, f) {
     if (f === "UNSCANNED") return !ma;
     if (!ma || ma.fresh === 0) return false;
@@ -685,6 +695,9 @@
       if (col === "br") {
         va = getAppRankForCategory(a, catScope);
         vb = getAppRankForCategory(b, catScope);
+      } else if (col === "_man") {
+        va = metaAdsSortValue(a);
+        vb = metaAdsSortValue(b);
       } else {
         va = a[col];
         vb = b[col];
@@ -955,7 +968,7 @@
 
     const tbody = document.getElementById("breakoutTbody");
     if (slice.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2rem;color:var(--text-secondary);">No breakout apps in this bucket match the selected filters.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:2rem;color:var(--text-secondary);">No breakout apps in this bucket match the selected filters.</td></tr>`;
     } else {
       tbody.innerHTML = slice.map((r) => {
         const a = r.app;
@@ -1005,6 +1018,9 @@
             </td>
             <td class="mono-num">
               ${renderVelHtml(r.vel, a.vd, a.vw)}
+            </td>
+            <td class="mono-num">
+              ${renderMetaAdsHtml(a)}
             </td>
             <td class="mono-num">
               ${r.rt !== null ? `<span class="badge ${r.rt >= 4.3 ? "badge-up" : "badge-neutral"}">${r.rt.toFixed(2)} ★</span>` : "—"}
@@ -1089,7 +1105,7 @@
 
     const tbody = document.getElementById("movementTbody");
     if (slice.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2rem;color:var(--text-secondary);">No apps match the selected movement filters.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2rem;color:var(--text-secondary);">No apps match the selected movement filters.</td></tr>`;
     } else {
       tbody.innerHTML = slice.map((r) => {
         const a = r.app;
@@ -1148,6 +1164,9 @@
               ${renderVelHtml(r.vel, a.vd, a.vw)}
             </td>
             <td class="mono-num">
+              ${renderMetaAdsHtml(a)}
+            </td>
+            <td class="mono-num">
               ${r.rt !== null ? `${r.rt.toFixed(2)} ★` : "—"}
               <span class="sub-detail">${fmtNum(a.rc)} ratings</span>
             </td>
@@ -1170,8 +1189,8 @@
   function sortCompRows(arr, col, dir) {
     const mult = dir === "asc" ? 1 : -1;
     arr.sort((a, b) => {
-      const va = a[col];
-      const vb = b[col];
+      const va = col === "_man" ? metaAdsSortValue(a.app) : a[col];
+      const vb = col === "_man" ? metaAdsSortValue(b.app) : b[col];
       if (va === null || va === undefined || va === "") return 1;
       if (vb === null || vb === undefined || vb === "") return -1;
       if (typeof va === "string" && typeof vb === "string") {
@@ -1409,7 +1428,7 @@
 
     const tbody = document.getElementById("devAppsTbody");
     if (!apps.length) {
-      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:2rem;color:var(--text-secondary);">No apps found for this developer.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:2rem;color:var(--text-secondary);">No apps found for this developer.</td></tr>`;
       return;
     }
 
@@ -1480,6 +1499,7 @@
         <td class="mono-num">${renderInstallDeltaHtml(a.id7)}</td>
         <td class="mono-num">${renderPeakDeltaHtml(a.pd15, a.pdt)}</td>
         <td class="mono-num">${renderVelHtml(a.vel, a.vd, a.vw)}</td>
+        <td class="mono-num">${renderMetaAdsHtml(a)}</td>
         <td class="mono-num">
           ${a.rt !== null && a.rt !== undefined ? `<span class="badge ${a.rt >= 4.3 ? "badge-up" : a.rt < 3.5 ? "badge-down" : "badge-neutral"}">${a.rt.toFixed(2)} ★</span>` : "—"}
         </td>
@@ -1949,11 +1969,12 @@
         "package_name", "title", "breakout_status", "curr_rank", "prev_rank", "rank_delta",
         "category", "install_tier", "prev_install_tier", "exact_installs", "install_delta",
         "installs_per_day", "rating", "rating_count", "released_on", "developer", "developer_email",
+        "meta_ads_active", "meta_ads_new_7d", "meta_ads_momentum", "meta_ads_scanned_at",
       ];
       const rows = state.comp.breakoutRows.map((r) => [
         r.app.p, r.t, r.status, r.curr_rank, r.prev_rank, r.delta,
         r.cl, fmtBucket(r.im), fmtBucket(r.prev_im), r.ie, r.install_delta,
-        r.vel, r.rt, r.app.rc, r.ro, r.d, r.app.em,
+        r.vel, r.rt, r.app.rc, r.ro, r.d, r.app.em, ...metaAdsCsv(r.app),
       ]);
       downloadCsv(`play_breakouts_${META.latest_run}_vs_${state.comp.baselineRun}.csv`, headers, rows);
     });
@@ -1962,10 +1983,11 @@
       const headers = [
         "package_name", "title", "movement_type", "prev_rank", "curr_rank", "rank_delta",
         "category", "install_tier", "exact_installs", "install_delta", "rating", "released_on", "developer",
+        "meta_ads_active", "meta_ads_new_7d", "meta_ads_momentum", "meta_ads_scanned_at",
       ];
       const rows = state.comp.movementRows.map((r) => [
         r.app.p, r.t, r.move_type, r.prev_rank, r.curr_rank, r.delta,
-        r.cl, fmtBucket(r.im), r.ie, r.install_delta, r.rt, r.ro, r.d,
+        r.cl, fmtBucket(r.im), r.ie, r.install_delta, r.rt, r.ro, r.d, ...metaAdsCsv(r.app),
       ]);
       downloadCsv(`play_rank_movement_${META.latest_run}_vs_${state.comp.baselineRun}.csv`, headers, rows);
     });
